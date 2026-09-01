@@ -96,7 +96,7 @@ export default function ToolsPage() {
         </h2>
         <p className="text-zinc-700 leading-relaxed mb-4">
           This chapter deliberately has no loop. The intern places orders;{" "}
-          <em>you</em> are the code that fills them. Below is the real recorded
+          <em>you</em>{" "}are the code that fills them. Below is the real recorded
           exchange — same seed question the goldfish couldn&apos;t touch. Step
           through it and feel the round-trip you&apos;ll automate in chapter 03:
         </p>
@@ -131,7 +131,7 @@ export default function ToolsPage() {
                   key={i}
                   className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
                 >
-                  ✂ <strong>The screenplay problem, caught live:</strong> the
+                  ✂ <strong>The screenplay problem, caught live:</strong>{" "}the
                   intern wrote {e.chars.toLocaleString()} characters <em>past</em>{" "}
                   its tool call — play-acting the tool&apos;s reply and its own
                   next answer, because our transcript is just a screenplay and

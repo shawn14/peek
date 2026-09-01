@@ -22,11 +22,11 @@ const LIVE = [
   },
 ];
 
-const COMING = [
-  { n: 4, title: "The attention span", body: "Context grows every call until it hurts — then you rewrite history. Includes the doom loop we hit for real." },
-  { n: 5, title: "Remember me tomorrow", body: "Long-term memory is a text file and a summarization call. Edit the file, edit what it believes." },
-  { n: 6, title: "Coworkers", body: "A tool that spawns a fresh agent. The parent stays skinny; the helpers eat the files." },
-  { n: 7, title: "Your intern", body: "Persona + memory + the whole stack — and the reveal: our hand-rolled protocol next to the real API." },
+const MORE = [
+  { n: 4, href: "/agents/context", title: "The attention span", body: "Context grows every call until it hurts — then you rewrite history. Includes the doom loop we hit for real, replayable at both budgets." },
+  { n: 5, href: "/agents/memory", title: "Remember me tomorrow", body: "Long-term memory is a text file and a summarization call. Kill the process, keep the person — and see what leaked in that nobody typed." },
+  { n: 6, href: "/agents/subagents", title: "Coworkers", body: "A tool that spawns a fresh agent. The parent stays skinny; the helpers eat the files. Watch the org chart run." },
+  { n: 7, href: "/agents/personal", title: "Your intern", body: "Persona + memory + the whole stack, clickable — and the reveal: our hand-rolled protocol next to the real API." },
 ];
 
 export default function AgentsHome() {
@@ -42,10 +42,10 @@ export default function AgentsHome() {
 
         <div className="space-y-5 mb-10">
           <p className="text-lg text-zinc-700 leading-relaxed">
-            The rest of this site raises <strong>the kid</strong> — a tiny
+            The rest of this site raises <strong>the kid</strong>{" "}— a tiny
             language model that learns to write Shakespeare. This track answers
             the next question: how does a model that can only complete text
-            become something that <em>does things</em> — reads your files, runs
+            become something that <em>does things</em>{" "}— reads your files, runs
             commands, remembers you, delegates?
           </p>
           <p className="text-lg text-zinc-700 leading-relaxed">
@@ -76,27 +76,28 @@ export default function AgentsHome() {
               <p className="text-zinc-600 mt-2 ml-9 leading-relaxed">{s.body}</p>
             </Link>
           ))}
-          {COMING.map((s) => (
-            <div key={s.n} className="rounded-xl border border-dashed border-zinc-200 p-5">
+          {MORE.map((s) => (
+            <Link
+              key={s.n}
+              href={s.href}
+              className="block group rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-400 transition-colors"
+            >
               <div className="flex items-baseline gap-4">
                 <span className="text-zinc-300 font-mono text-sm tabular-nums">
                   {String(s.n).padStart(2, "0")}
                 </span>
-                <h2 className="font-semibold text-xl text-zinc-400">
+                <h2 className="font-semibold text-xl group-hover:underline underline-offset-4">
                   {s.title}
-                  <span className="ml-3 text-xs font-mono uppercase tracking-wider text-zinc-300">
-                    coming
-                  </span>
                 </h2>
               </div>
-              <p className="text-zinc-400 mt-2 ml-9 leading-relaxed">{s.body}</p>
-            </div>
+              <p className="text-zinc-600 mt-2 ml-9 leading-relaxed">{s.body}</p>
+            </Link>
           ))}
         </div>
 
         <p className="mt-12 text-sm text-zinc-500">
           The model behind every trace is called through{" "}
-          <code className="bg-zinc-100 px-1.5 py-0.5 rounded">claude -p</code> —
+          <code className="bg-zinc-100 px-1.5 py-0.5 rounded">claude -p</code>{" "}—
           a bare, stateless completion. The agent is the Python around it, and
           by the end of this track you&apos;ll have read all of it.
         </p>

@@ -69,7 +69,7 @@ export default function OraclePage() {
         <h2 className="text-xl font-semibold mt-10 mb-3">The bare call</h2>
         <p className="text-zinc-700 leading-relaxed mb-4">
           No API key, no SDK. The <code className="bg-zinc-100 px-1.5 py-0.5 rounded">claude</code>{" "}
-          CLI in print mode <em>is</em> a raw model call — once you strip its
+          CLI in print mode <em>is</em>{" "}a raw model call — once you strip its
           harness off. Every flag below removes a layer Claude Code normally
           adds (unstripped, a one-word reply hauls ~19,000 tokens of context;
           stripped, a few hundred — the harness tax, measured):
@@ -138,7 +138,7 @@ export default function OraclePage() {
         <h2 className="text-xl font-semibold mt-10 mb-3">The notebook</h2>
         <p className="text-zinc-700 leading-relaxed mb-4">
           The fix behind every chat product ever shipped: keep a transcript,
-          and replay the <em>entire</em> conversation into every call. Whoever
+          and replay the <em>entire</em>{" "}conversation into every call. Whoever
           owns the transcript owns the agent&apos;s identity and memory — and
           from here on, that&apos;s us:
         </p>

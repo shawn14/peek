@@ -22,7 +22,7 @@ OUT=$(vercel --yes --prod 2>&1)
 echo "$OUT" | grep -oE 'https://[a-z0-9.-]+\.vercel\.app' | tail -1
 
 echo "== verify on the stable alias =="
-for p in / /agents /agents/oracle /agents/tools /agents/loop; do
+for p in / /agents /agents/oracle /agents/tools /agents/loop /agents/context /agents/memory /agents/subagents /agents/personal; do
   curl -sf "https://peek-three-beta.vercel.app$p" | grep -qi "intern" \
     || { echo "FAIL $p"; exit 1; }
 done

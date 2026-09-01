@@ -168,6 +168,151 @@ def parse_stage3(lines):
     return {"tasks": tasks}
 
 
+
+
+COMPACT_RE = re.compile(r"⚠ (?:next call ≈)?([\d,]+) tokens? > ([\d,]+)")
+CLIP_RE = re.compile(r"✂ transcript ([\d,]+) chars → ([\d,]+) chars")
+WANTS_RE = re.compile(r"\[step (\d+) · (\d+) tok(?:[^\]]*)\] (?:intern )?wants: (.*)")
+ANSW_RE = re.compile(r"\[step (\d+) · (\d+) tok(?:[^\]]*)\] (?:intern )?answers:")
+
+
+def parse_loop_generic(lines):
+    """Any loop-style stage (4, 7, thrash) -> ordered events."""
+    events, task = [], ""
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.match(r"you> (.*)", line)
+        if m and not task:
+            task = m.group(1)
+        m = WANTS_RE.search(line)
+        if m and "│" not in line[:8]:
+            ev = {"kind": "call", "step": int(m.group(1)),
+                  "tokens": int(m.group(2)), "wants": m.group(3), "result": ""}
+            j = i + 1
+            while j < len(lines) and (lines[j].lstrip().startswith("→")
+                                      or "auto-approved" in lines[j]):
+                if "auto-approved" not in lines[j]:
+                    ev["result"] = lines[j].replace("→", "", 1).strip()
+                j += 1
+            events.append(ev)
+            i = j - 1
+        m = COMPACT_RE.search(line)
+        if m:
+            events.append({"kind": "compact",
+                           "over": int(m.group(1).replace(",", "")),
+                           "budget": int(m.group(2).replace(",", ""))})
+        m = CLIP_RE.search(line)
+        if m and events and events[-1]["kind"] == "compact":
+            events[-1]["before"] = int(m.group(1).replace(",", ""))
+            events[-1]["after"] = int(m.group(2).replace(",", ""))
+        m = ANSW_RE.search(line)
+        if m and "│" not in line[:8]:
+            block, j = [], i + 1
+            while j < len(lines) and not lines[j].startswith("you>"):
+                if re.match(r"^[A-Z]", lines[j]) and ("token" in lines[j].lower()
+                                                     or lines[j].startswith(("The token", "Without", "Check ", "That's "))):
+                    break
+                block.append(lines[j])
+                j += 1
+            events.append({"kind": "answer", "step": int(m.group(1)),
+                           "tokens": int(m.group(2)),
+                           "text": "\n".join(block).strip()})
+            i = j - 1
+        if "hit MAX_STEPS" in line:
+            events.append({"kind": "leash"})
+        i += 1
+    return {"task": task, "events": events}
+
+
+def parse_stage5(lines):
+    """Two sessions with a memory file between them."""
+    section, memory = None, []
+    a_lines, b_lines = [], []
+    for line in lines:
+        if line.startswith("━━ session A"):
+            section = "A"; continue
+        if line.startswith("━━ session B"):
+            section = "B"; continue
+        if line.startswith("── intern_memory.md"):
+            section = "M"; continue
+        if section == "M":
+            if line.startswith("━━") or line.startswith("── "):
+                section = None
+            elif line.strip():
+                memory.append(line)
+            continue
+        if section == "A":
+            a_lines.append(line)
+        elif section == "B":
+            b_lines.append(line)
+
+    def turns_of(ls):
+        turns, i = [], 0
+        while i < len(ls):
+            m = re.match(r"you>\s+(.*)", ls[i])
+            if m:
+                t = {"you": m.group(1), "intern": "", "tokens": 0}
+                i += 1
+                while i < len(ls):
+                    tm = INPUT_RE.search(ls[i])
+                    if tm:
+                        t["tokens"] = int(tm.group(1)); break
+                    if ls[i].startswith("intern>"):
+                        t["intern"] = ls[i][len("intern>"):].strip()
+                    elif ls[i].strip():
+                        t["intern"] += ("\n" if t["intern"] else "") + ls[i]
+                    i += 1
+                turns.append(t)
+            i += 1
+        return turns
+    return {"a": turns_of(a_lines), "memory": memory, "b": turns_of(b_lines)}
+
+
+def parse_stage6(lines):
+    """Parent/helper lanes as ordered events."""
+    events, task = [], ""
+    helper = None
+    for i, line in enumerate(lines):
+        m = re.match(r"you> (.*)", line)
+        if m and not task:
+            task = m.group(1)
+        if "┌─ helper spawned" in line:
+            helper = {"kind": "helper", "steps": [], "peak": 0}
+            events.append(helper)
+            continue
+        if "└─ helper done" in line:
+            helper = None
+            continue
+        in_helper = "│" in line[:8]
+        m = WANTS_RE.search(line)
+        if m:
+            step = {"step": int(m.group(1)), "tokens": int(m.group(2)),
+                    "wants": m.group(3)}
+            if in_helper and helper is not None:
+                helper["steps"].append(step)
+                helper["peak"] = max(helper["peak"], step["tokens"])
+            else:
+                events.append({"kind": "call", **step})
+            continue
+        m = ANSW_RE.search(line)
+        if m:
+            if in_helper and helper is not None:
+                helper["steps"].append({"step": int(m.group(1)),
+                                        "tokens": int(m.group(2)),
+                                        "answered": True})
+                helper["peak"] = max(helper["peak"], int(m.group(2)))
+            else:
+                block = []
+                for nxt in lines[i + 1:]:
+                    if nxt.startswith(("Check the token", "you>")):
+                        break
+                    block.append(nxt)
+                events.append({"kind": "answer", "tokens": int(m.group(2)),
+                               "text": "\n".join(block).strip()})
+    return {"task": task, "events": events}
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     stages = split_stages(JOURNEY)
@@ -181,7 +326,12 @@ def main():
         "stage1": parse_stage1(by_n[1]["lines"]),
         "stage2": parse_stage2(by_n[2]["lines"]),
         "stage3": parse_stage3(by_n[3]["lines"]),
-        "thrash": [l.rstrip("\n") for l in open(THRASH)] if os.path.exists(THRASH) else [],
+        "stage4": parse_loop_generic(by_n[4]["lines"]),
+        "stage5": parse_stage5(by_n[5]["lines"]),
+        "stage6": parse_stage6(by_n[6]["lines"]),
+        "stage7": parse_loop_generic(by_n[7]["lines"]),
+        "thrash": parse_loop_generic([l.rstrip("\n") for l in open(THRASH)])
+                  if os.path.exists(THRASH) else None,
     }
 
     out = os.path.join(OUT_DIR, "journey.json")
@@ -194,6 +344,12 @@ def main():
           f"({sum(1 for e in s2['events'] if e['kind']=='order')} orders)")
     print(f"stage3: {len(s3['tasks'])} tasks, "
           f"{sum(len(t['steps']) for t in s3['tasks'])} steps")
+    print(f"stage4: {len(data['stage4']['events'])} events · "
+          f"thrash: {len(data['thrash']['events']) if data['thrash'] else 0} events")
+    print(f"stage5: {len(data['stage5']['a'])}+{len(data['stage5']['b'])} turns, "
+          f"{len(data['stage5']['memory'])} memory lines")
+    print(f"stage6: {len(data['stage6']['events'])} events · "
+          f"stage7: {len(data['stage7']['events'])} events")
 
 
 if __name__ == "__main__":

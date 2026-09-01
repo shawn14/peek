@@ -139,8 +139,8 @@ export default function Home() {
           <p className="text-zinc-600 mt-2 ml-9 leading-relaxed">
             The kid learns to <em>write</em>; the intern learns to <em>do</em>.
             How a stateless model call becomes something with hands, a loop,
-            and a memory — seven steps, no framework, every trace a real
-            recording. First three chapters are live.
+            and a memory — seven chapters, no framework, every trace a real
+            recording. All seven are live.
           </p>
         </Link>
 

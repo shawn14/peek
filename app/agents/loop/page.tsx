@@ -93,7 +93,7 @@ export default function LoopPage() {
 
         <p className="text-zinc-700 leading-relaxed mb-4">
           Three details worth noticing before you run it. The exit condition is{" "}
-          <strong>plain words</strong> — the loop ends when the model stops
+          <strong>plain words</strong>{" "}— the loop ends when the model stops
           asking, not when code decides it&apos;s done.{" "}
           <code className="bg-zinc-100 px-1.5 py-0.5 rounded">MAX_STEPS</code>{" "}
           is a leash: a confused model plus a loop is an infinite bill. And{" "}
@@ -197,11 +197,7 @@ export default function LoopPage() {
           building it.
         </p>
 
-        <NextChapter
-          href="/agents"
-          num="04"
-          title="The attention span — coming next on the track"
-        />
+        <NextChapter href="/agents/context" num="04" title="The attention span" />
       </main>
     </>
   );
