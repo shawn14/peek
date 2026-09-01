@@ -124,6 +124,27 @@ export default function Home() {
         </div>
 
         <h2 className="mt-12 mb-4 text-sm font-mono uppercase tracking-wider text-zinc-400">
+          Track two — the agent
+        </h2>
+        <Link
+          href="/agents"
+          className="block group rounded-xl border border-emerald-200 bg-white p-5 hover:border-emerald-500 transition-colors"
+        >
+          <div className="flex items-baseline gap-4">
+            <span className="text-emerald-300 font-mono text-sm">▶</span>
+            <h2 className="font-semibold text-xl group-hover:underline underline-offset-4">
+              Build your own AI agent — meet the intern
+            </h2>
+          </div>
+          <p className="text-zinc-600 mt-2 ml-9 leading-relaxed">
+            The kid learns to <em>write</em>; the intern learns to <em>do</em>.
+            How a stateless model call becomes something with hands, a loop,
+            and a memory — seven steps, no framework, every trace a real
+            recording. First three chapters are live.
+          </p>
+        </Link>
+
+        <h2 className="mt-12 mb-4 text-sm font-mono uppercase tracking-wider text-zinc-400">
           Labs
         </h2>
         <div className="space-y-3">

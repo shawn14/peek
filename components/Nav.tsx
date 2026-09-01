@@ -16,6 +16,13 @@ const CHAPTERS = [
   { href: "/sparse", label: "sparse" },
 ];
 
+const AGENT_CHAPTERS = [
+  { href: "/agents", label: "agents" },
+  { href: "/agents/oracle", label: "oracle" },
+  { href: "/agents/tools", label: "tools" },
+  { href: "/agents/loop", label: "loop" },
+];
+
 export function Nav() {
   return (
     <nav className="border-b border-zinc-200 bg-white">
@@ -26,6 +33,12 @@ export function Nav() {
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600 justify-end">
           {CHAPTERS.map((c) => (
             <Link key={c.href} href={c.href} className="hover:text-zinc-900">
+              {c.label}
+            </Link>
+          ))}
+          <span className="text-zinc-300 select-none">‖</span>
+          {AGENT_CHAPTERS.map((c) => (
+            <Link key={c.href} href={c.href} className="text-emerald-800 hover:text-emerald-600">
               {c.label}
             </Link>
           ))}
