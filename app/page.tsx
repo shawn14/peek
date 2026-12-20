@@ -145,6 +145,26 @@ export default function Home() {
         </Link>
 
         <h2 className="mt-12 mb-4 text-sm font-mono uppercase tracking-wider text-zinc-400">
+          Track three — the storyteller
+        </h2>
+        <Link
+          href="/stories"
+          className="block group rounded-xl border border-violet-200 bg-white p-5 hover:border-violet-500 transition-colors"
+        >
+          <div className="flex items-baseline gap-4">
+            <span className="text-violet-300 font-mono text-sm">▶</span>
+            <h2 className="font-semibold text-xl group-hover:underline underline-offset-4">
+              Raise a storyteller — a Llama-shaped kid that reads whole words
+            </h2>
+          </div>
+          <p className="text-zinc-600 mt-2 ml-9 leading-relaxed">
+            The same idea grown one size up: word-piece tokens, bedtime stories
+            instead of Shakespeare, and the dials real chatbots expose, starting
+            with how the next word gets chosen.
+          </p>
+        </Link>
+
+        <h2 className="mt-12 mb-4 text-sm font-mono uppercase tracking-wider text-zinc-400">
           Labs
         </h2>
         <div className="space-y-3">

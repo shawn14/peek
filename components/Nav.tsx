@@ -55,6 +55,13 @@ const TRACKS: Track[] = [
       { href: "/agents/personal", label: "Your intern", num: "07" },
     ],
   },
+  {
+    key: "storyteller",
+    button: "the storyteller — TinyStories",
+    accent: "text-violet-800",
+    intro: { href: "/stories", label: "Track overview" },
+    chapters: [{ href: "/stories/sampling", label: "Choosing the next word", num: "01" }],
+  },
 ];
 
 export function Nav() {
@@ -80,17 +87,23 @@ export function Nav() {
   useEffect(() => setOpen(null), [pathname]);
 
   const trackOf = (p: string) =>
-    p === "/agents" || p.startsWith("/agents/") ? "intern" : p === "/" ? null : "kid";
+    p === "/agents" || p.startsWith("/agents/")
+      ? "intern"
+      : p === "/stories" || p.startsWith("/stories/")
+        ? "storyteller"
+        : p === "/"
+          ? null
+          : "kid";
   const active = trackOf(pathname ?? "/");
 
   return (
     <nav className="border-b border-zinc-200 bg-white relative z-50" ref={ref}>
-      <div className="mx-auto max-w-6xl px-6 py-4 flex items-center gap-6">
+      <div className="mx-auto max-w-6xl px-6 py-4 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link href="/" className="font-bold text-lg tracking-tight whitespace-nowrap">
           {BRAND.name}
           <span className="text-zinc-400">.school</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {TRACKS.map((t) => {
             const isOpen = open === t.key;
             const isActive = active === t.key;

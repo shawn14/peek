@@ -14,6 +14,18 @@ assert d['stage1']['turns'], 'no oracle turns parsed'
 print('data ok')
 PY
 
+echo "== preflight: re-import storyteller data from the real run files =="
+python3 scripts/import_stories_data.py
+python3 - <<'PY2'
+import json
+d = json.load(open('public/data/stories/story.json'))
+assert len(d['vocab']) == 2048, 'expected the 2,048-token vocabulary'
+assert len(d['prompts']) >= 3 and all(len(p['scores']) == 2048 for p in d['prompts']), 'missing next-token scores'
+assert any(r['finished'] and r['weights'] == d['weights'] for r in d['runs']), 'no finished run for this kid'
+assert len(d['samples']) == 4 and all(s['text'] for s in d['samples']), 'missing recorded samples'
+print('stories data ok')
+PY2
+
 echo "== build =="
 bun run build
 
@@ -26,4 +38,10 @@ for p in / /agents /agents/oracle /agents/tools /agents/loop /agents/context /ag
   curl -sf "https://peek-three-beta.vercel.app$p" | grep -qi "intern" \
     || { echo "FAIL $p"; exit 1; }
 done
-echo "VERIFIED: https://peek-three-beta.vercel.app/agents"
+for p in /stories /stories/sampling; do
+  curl -sf "https://peek-three-beta.vercel.app$p" | grep -qi "kid" \
+    || { echo "FAIL $p"; exit 1; }
+done
+curl -sf "https://peek-three-beta.vercel.app/data/stories/story.json" | grep -q '"prompts"' \
+  || { echo "FAIL story.json"; exit 1; }
+echo "VERIFIED: https://peek-three-beta.vercel.app/agents and /stories"
