@@ -11,6 +11,8 @@ Writes public/data/stories/story.json with:
   vocab     the kid's 2,048 tokens
   prompts   for a few fixed openings, the kid's real score for every token
   samples   stories the kid actually wrote at fixed sampling settings (seeded)
+  cache     the KV-cache demo's recorded work counts and timings, if run
+  big       the big kid's finished run and its samples, once a long run has finished
 
 Run:  python3 scripts/import_stories_data.py
 """
@@ -71,7 +73,7 @@ def main():
     sys.path.insert(0, SRC)
     import torch
     from step2_tokenizer import EOT, Tokenizer
-    from step3_model import BASE, DEVICE, generate, load
+    from step3_model import BASE, DEVICE, generate, kit, load
 
     runs = parse_runs("out/pretrain_log.txt")
     tok = Tokenizer.load()
@@ -92,8 +94,36 @@ def main():
         out = generate(kid, tok.encode(opening), 60, s["temperature"], stop=(EOT,), top_k=s["top_k"])
         samples.append({**s, "text": opening + tok.decode(out)})
 
+    # The KV-cache demo's own record (written by bonus_kv_cache.py), if it has been run.
+    cache = []
+    for name in ("kv_cache.json", "kv_cache_big.json"):
+        path = os.path.join("out", name)
+        if os.path.exists(path):
+            cache.append(json.load(open(path)))
+
+    # The big kid, only once a long run of it has FINISHED (a half-trained
+    # checkpoint is not a result). Same opening, same seed, same settings.
+    big = None
+    big_path = kit(True)[1]
+    if os.path.exists(big_path):
+        big_kid = load(big_path)
+        big_weights = sum(w.numel() for w in big_kid.parameters())
+        done = [r for r in runs if r["finished"] and r["weights"] == big_weights and r["steps"] >= 5000]
+        if done:
+            big_samples = []
+            for s in SETTINGS:
+                torch.manual_seed(1)
+                out = generate(big_kid, tok.encode(opening), 60, s["temperature"], stop=(EOT,), top_k=s["top_k"])
+                big_samples.append({**s, "text": opening + tok.decode(out)})
+            big = {"weights": big_weights, "config": big_kid.config, "run": done[-1], "samples": big_samples}
+
+    small_tokens = int(torch.load("out/train_tokens.pt").numel())
+
     data = {
         "source": "tiny-llm-steps",
+        "small_pile_tokens": small_tokens,
+        "cache": cache,
+        "big": big,
         "weights": sum(w.numel() for w in kid.parameters()),
         "config": kid.config,
         "runs": runs,
@@ -107,6 +137,7 @@ def main():
     with open(OUT, "w") as f:
         json.dump(data, f)
     print("wrote %s (%d KB)" % (OUT, os.path.getsize(OUT) // 1024))
+    print("  kv-cache records: %d   big kid: %s" % (len(cache), "included" if big else "not finished yet, left out"))
     for r in runs:
         print("  run: %d weights, %d steps, finished=%s, checkpoints=%d" % (
             r["weights"], r["steps"], r["finished"], len(r["checkpoints"])))
