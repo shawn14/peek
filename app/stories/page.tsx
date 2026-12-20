@@ -28,6 +28,18 @@ const CHAPTERS = [
     title: "Choosing the next word",
     body: "The kid never picks a word. It hands back a score for all 2,048 tokens and something else rolls the dice. Slide temperature, top-k and top-p over its real scores and watch which words stay in the running.",
   },
+  {
+    n: 2,
+    href: "/stories/cache",
+    title: "Stop re-reading the story",
+    body: "For every new token the kid re-reads the whole story. A notebook of what it already worked out cuts the work more than a hundredfold and writes the identical story. See why the laptop's clock barely notices.",
+  },
+  {
+    n: 3,
+    href: "/stories/bigger",
+    title: "A bigger kid, a bigger pile",
+    body: "The same code with four numbers turned up and about ten times the stories to read. Both kids' recordings side by side, checkpoint by checkpoint, and what the comparison cannot tell you.",
+  },
 ];
 
 export default function StoriesHome() {

@@ -81,7 +81,8 @@ export default function CachePage() {
           <p>
             The kid writes one token at a time, and for <strong>every</strong> new token it
             re-reads the whole story from the first word. But a token may only look backwards,
-            so nothing about the earlier tokens ever changes. A <strong>KV cache</strong> is a
+            so nothing about the earlier tokens ever changes. A <strong>KV cache</strong>{" "}
+            is a
             notebook: work out each token&apos;s <em>k</em> and <em>v</em> once, write them down,
             and from then on only the newest token goes through the blocks.
           </p>
@@ -202,7 +203,7 @@ export default function CachePage() {
         <h2 className="text-xl font-bold tracking-tight mt-10 mb-3">Why the clock moves less than the work</h2>
         <p className="text-zinc-700 leading-relaxed mb-3">
           The work drops by a large factor and the clock by a small one. Both numbers are
-          true. On a model this small, most of each step is fixed cost: Python calling into
+          true. At the shortest length in the tables the notebook was no faster at all. On a model this small, most of each step is fixed cost: Python calling into
           the graphics chip, moving one tiny token across, and bringing the answer back. The
           notebook removes the part that grows with the story, and here that part was small
           to begin with.

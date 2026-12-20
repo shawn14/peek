@@ -86,7 +86,7 @@ export default function BiggerPage() {
       <main className="mx-auto max-w-3xl px-6 py-16">
         <ChapterHeader num="03" slug="bigger" title="A bigger kid, a bigger pile">
           <p>
-            Every jump in what language models can do has come from the same two moves:{" "}
+            Much of the progress in language models has come from the same two moves:{" "}
             <strong>more weights</strong> and <strong>more text</strong>. The code barely
             changes. Here both moves are made once, on a laptop, and the results set side by
             side.
@@ -121,7 +121,12 @@ export default function BiggerPage() {
           </table>
         </div>
         <p className="text-zinc-700 leading-relaxed mb-12">
-          Both are tested on the same hidden stories, which neither has read.
+          Both are tested on the same hidden stories, which neither has read. The big
+          kid&apos;s run was{" "}
+          <code className="bg-zinc-100 px-1.5 py-0.5 rounded">
+            python3 step4_pretrain.py --big --more --steps 10000
+          </code>
+          .
         </p>
 
         <h2 className="text-xl font-bold tracking-tight mb-3">Watch them learn together</h2>
@@ -191,10 +196,10 @@ export default function BiggerPage() {
           runs: the small kid on the big pile, and the big kid on the small pile.
         </p>
         <p className="text-zinc-700 leading-relaxed">
-          The second of those is the interesting one. A kid with far more weights than it
-          has text to learn from does not get better at writing. It memorises, and its score
-          on the hidden stories gets worse while its score on the ones it has read keeps
-          improving.
+          The second of those is the one to watch. A kid with more weights than it has
+          text to learn from can start memorising the stories instead of learning to write.
+          The sign would be its score on the hidden stories getting worse while its score on
+          the ones it has read keeps improving. That run has not been done here.
         </p>
       </main>
     </>

@@ -60,7 +60,11 @@ const TRACKS: Track[] = [
     button: "the storyteller — TinyStories",
     accent: "text-violet-800",
     intro: { href: "/stories", label: "Track overview" },
-    chapters: [{ href: "/stories/sampling", label: "Choosing the next word", num: "01" }],
+    chapters: [
+      { href: "/stories/sampling", label: "Choosing the next word", num: "01" },
+      { href: "/stories/cache", label: "Stop re-reading the story", num: "02" },
+      { href: "/stories/bigger", label: "A bigger kid, a bigger pile", num: "03" },
+    ],
   },
 ];
 

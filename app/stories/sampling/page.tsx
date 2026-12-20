@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Nav } from "@/components/Nav";
 import { ChapterHeader } from "@/components/ChapterHeader";
 import { Code } from "@/components/Code";
+import { NextChapter } from "@/components/NextChapter";
 
 type Prompt = { text: string; scores: number[] };
 type Sample = { label: string; temperature: number; top_k: number | null; text: string };
@@ -320,6 +321,7 @@ export default function SamplingPage() {
           saying so.
         </p>
         <Code caption="your turn" source="step3_model.py">{TOP_P_SNIPPET}</Code>
+        <NextChapter href="/stories/cache" num="02" title="Stop re-reading the story" />
       </main>
     </>
   );
