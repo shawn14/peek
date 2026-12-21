@@ -64,6 +64,7 @@ const TRACKS: Track[] = [
       { href: "/stories/sampling", label: "Choosing the next word", num: "01" },
       { href: "/stories/cache", label: "Stop re-reading the story", num: "02" },
       { href: "/stories/bigger", label: "A bigger kid, a bigger pile", num: "03" },
+      { href: "/stories/speculative", label: "The small kid drafts", num: "04" },
     ],
   },
 ];

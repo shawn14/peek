@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Nav } from "@/components/Nav";
 import { ChapterHeader } from "@/components/ChapterHeader";
 import { Code } from "@/components/Code";
+import { NextChapter } from "@/components/NextChapter";
 
 type Checkpoint = { step: number; seconds: number; loss: number; text: string };
 type Run = {
@@ -201,6 +202,8 @@ export default function BiggerPage() {
           The sign would be its score on the hidden stories getting worse while its score on
           the ones it has read keeps improving. That run has not been done here.
         </p>
+
+        <NextChapter href="/stories/speculative" num="04" title="The small kid drafts, the big kid checks" />
       </main>
     </>
   );

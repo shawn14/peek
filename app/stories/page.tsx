@@ -40,6 +40,12 @@ const CHAPTERS = [
     title: "A bigger kid, a bigger pile",
     body: "The same code with four numbers turned up and about ten times the stories to read. Both kids' recordings side by side, checkpoint by checkpoint, and what the comparison cannot tell you.",
   },
+  {
+    n: 4,
+    href: "/stories/speculative",
+    title: "The small kid drafts, the big kid checks",
+    body: "The small kid guesses a few words ahead and the big kid checks them all in one pass. The story never changes; whether it saves time depends on how cheap the drafter is. Slide it and see where our two kids land.",
+  },
 ];
 
 export default function StoriesHome() {

@@ -25,6 +25,7 @@ assert any(r['finished'] and r['weights'] == d['weights'] for r in d['runs']), '
 assert len(d['samples']) == 4 and all(s['text'] for s in d['samples']), 'missing recorded samples'
 assert len(d.get('cache') or []) == 2 and all(c['identical'] for c in d['cache']), 'missing or failed kv-cache recordings'
 assert d.get('big') and d['big']['run']['finished'] and len(d['big']['samples']) == 4, 'missing the big kid recording'
+assert len(d.get('speculative') or []) == 2 and all(r['identical'] and all(x['identical'] for x in r['rows']) for r in d['speculative']), 'missing or failed drafting recordings'
 print('stories data ok')
 PY2
 
@@ -40,7 +41,7 @@ for p in / /agents /agents/oracle /agents/tools /agents/loop /agents/context /ag
   curl -sf "https://peek-three-beta.vercel.app$p" | grep -qi "intern" \
     || { echo "FAIL $p"; exit 1; }
 done
-for p in /stories /stories/sampling /stories/cache /stories/bigger; do
+for p in /stories /stories/sampling /stories/cache /stories/bigger /stories/speculative; do
   curl -sf "https://peek-three-beta.vercel.app$p" | grep -qi "kid" \
     || { echo "FAIL $p"; exit 1; }
 done

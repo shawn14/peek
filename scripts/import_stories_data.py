@@ -12,6 +12,7 @@ Writes public/data/stories/story.json with:
   prompts   for a few fixed openings, the kid's real score for every token
   samples   stories the kid actually wrote at fixed sampling settings (seeded)
   cache     the KV-cache demo's recorded work counts and timings, if run
+  speculative  the drafting demo's runs and pass costs, per chip, if run
   big       the big kid's finished run and its samples, once a long run has finished
 
 Run:  python3 scripts/import_stories_data.py
@@ -101,6 +102,13 @@ def main():
         if os.path.exists(path):
             cache.append(json.load(open(path)))
 
+    # The speculative-decoding demo's records (bonus_speculative.py), one per chip, if run.
+    speculative = []
+    for name in ("speculative.json", "speculative_cpu.json"):
+        path = os.path.join("out", name)
+        if os.path.exists(path):
+            speculative.append(json.load(open(path)))
+
     # The big kid, only once a long run of it has FINISHED (a half-trained
     # checkpoint is not a result). Same opening, same seed, same settings.
     big = None
@@ -123,6 +131,7 @@ def main():
         "source": "tiny-llm-steps",
         "small_pile_tokens": small_tokens,
         "cache": cache,
+        "speculative": speculative,
         "big": big,
         "weights": sum(w.numel() for w in kid.parameters()),
         "config": kid.config,
@@ -137,6 +146,7 @@ def main():
     with open(OUT, "w") as f:
         json.dump(data, f)
     print("wrote %s (%d KB)" % (OUT, os.path.getsize(OUT) // 1024))
+    print("  speculative records: %d" % len(speculative))
     print("  kv-cache records: %d   big kid: %s" % (len(cache), "included" if big else "not finished yet, left out"))
     for r in runs:
         print("  run: %d weights, %d steps, finished=%s, checkpoints=%d" % (
